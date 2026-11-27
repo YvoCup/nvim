@@ -7,8 +7,16 @@ return {
   dependencies = { "nvim-tree/nvim-web-devicons" },
   ---------------------------------------------------- config ----------------------------------------------------------
   config = function()
+    -- Cache git root per directory; shelling out every refresh causes cursor flicker (kitty#8033)
+    -- cache won't notice mid-session git init until restart
+    -- 按目录缓存 git root，每次刷新都 fork git 会导致光标抖动
+    -- shortcut: 缓存不感知中途 git init，重启 nvim 后生效
+    local git_root_cache = {}
     require("lualine").setup({
       options = {
+        -- 0 disables periodic refresh (cursor shimmer fix); autocmd events still refresh
+        -- 周期性强刷导致 kitty 下光标微闪，设为 0 关闭；事件刷新不受影响
+        refresh = { statusline = 0, tabline = 0, winbar = 0 },
         -- Must override lualine's base colors | 必须覆盖底层颜色系
         theme = function()
           local custom_theme = require("lualine.themes.gruvbox")
@@ -109,10 +117,14 @@ return {
               local file_dir = vim.fn.expand("%:p:h")          -- Abs dir of file | 当前文件绝对目录
               if file_dir == "" then return "" end             -- No file on disk | 无落地文件
 
-              local git_root = vim.fn.systemlist(
-                "git -C '" .. file_dir:gsub('"', '\\"') .. "' rev-parse --show-toplevel"
-              )[1]
-              if vim.v.shell_error == 0 and git_root then
+              local git_root = git_root_cache[file_dir]
+              if git_root == nil then
+                git_root = vim.fn.systemlist(
+                  "git -C '" .. file_dir:gsub('"', '\\"') .. "' rev-parse --show-toplevel"
+                )[1] or false
+                git_root_cache[file_dir] = git_root
+              end
+              if git_root then
                 -- In repo: dir relative to git root | 有仓库：相对 git 根
                 local rel = file_dir:gsub('^' .. vim.pesc(git_root) .. '/', '')
                 return rel == git_root and "./" or "./" .. rel
