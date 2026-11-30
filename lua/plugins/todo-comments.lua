@@ -36,7 +36,8 @@ return {
         BUGS = { icon = " ", color = "#c1c8e6" },
         -- TODO: work to be done | 待完成的工作
         -- ERRO: alias | 别名
-        TODO = { icon = " ", color = "#e78284", alt = { "ERRO" } },
+        TODO = { icon = " ", color = "#e78284", },
+        ERRO = { icon = " ", color = "#e78284", },
         -- HACK: highlight well-written gems | 写得好的亮点
         HACK = { icon = " ", color = "#f3e3ca" },
         -- OPTM: improvable spots | 可进一步优化
