@@ -43,6 +43,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- 获取客户端
     local client = vim.lsp.get_client_by_id(event.data.client_id)
 
+    -- vtsls 在工作区 TypeScript 过旧时实际无法提供 foldingRange，
+    -- 直接摘掉该能力，避免 foldexpr 触发 UnhandledPromiseRejection
+    if client and client.name == "vtsls" then
+      client.server_capabilities.foldingRangeProvider = nil
+    end
+
     -- [folding]
     if client and client:supports_method 'textDocument/foldingRange' then
       local win = vim.api.nvim_get_current_win()
