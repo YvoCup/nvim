@@ -59,7 +59,7 @@ vim.o.expandtab = true
 local ft_indent = {
   python = 4,
   cs     = 4,
-  rust   = 2,
+  rust   = 4,
 }
 for ft, width in pairs(ft_indent) do
   vim.api.nvim_create_autocmd("FileType", {
