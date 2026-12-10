@@ -61,6 +61,16 @@ keymap.set("n", "<s-l>", "5l")
 keymap.set("n", "[[", "^", { noremap = true, silent = true })
 keymap.set("n", "]]", "$", { noremap = true, silent = true })
 
+-- Markdown's built-in ftplugin overrides [[ and ]] with section jumps
+-- Markdown 自带 ftplugin 将 [[ 和 ]] 覆盖为章节跳转
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  callback = function()
+    vim.keymap.set("n", "[[", "^", { buffer = true, noremap = true, silent = true })
+    vim.keymap.set("n", "]]", "$", { buffer = true, noremap = true, silent = true })
+  end,
+})
+
 -- 取消高亮的快捷选项
 keymap.set("n", "<leader>nh", "<cmd>noh<cr>", { noremap = true, silent = true })
 
